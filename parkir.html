@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>QR Scanner Parkir</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+  <h2>Scan QR untuk Membuka Portal</h2>
+  <div id="reader" style="width:300px"></div>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUzMO0beQ4ysRnkd3xjXfKyILTOGhJrBE",
+      databaseURL: "https://tukangparkir-ec1f9-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function sendToFirebase(result) {
+      firebase.database().ref("portal").set({
+        command: result,
+        timestamp: Date.now()
+      });
+      alert("QR terbaca: " + result + "\nPerintah dikirim ke portal!");
+    }
+
+    function onScanSuccess(decodedText) {
+      console.log("QR ditemukan:", decodedText);
+      sendToFirebase(decodedText);
+    }
+
+    new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 })
+      .render(onScanSuccess);
+  </script>
+</body>
+</html>
