@@ -3,39 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <title>QR Scanner Parkir</title>
-  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-</head>
-<body>
-  <h2>Scan QR untuk Membuka Portal</h2>
-  <div id="reader" style="width:300px"></div>
 
-  <script>
-    // Firebase Config
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      text-align: center;
+      background: #fafafa;
+    }
+    #reader {
+      width: 320px;
+      margin: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>QR Scanner Portal Parkir</h2>
+  <p>Scan QR berisi teks: <b>"buka"</b></p>
+
+  <div id="reader"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+
+    // Firebase config
     const firebaseConfig = {
       apiKey: "AIzaSyDUzMO0beQ4ysRnkd3xjXfKyILTOGhJrBE",
       databaseURL: "https://tukangparkir-ec1f9-default-rtdb.asia-southeast1.firebasedatabase.app/"
     };
 
-    const app = firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-    function sendToFirebase(result) {
-      firebase.database().ref("portal").set({
-        command: result,
-        timestamp: Date.now()
-      });
-      alert("QR terbaca: " + result + "\nPerintah dikirim ke portal!");
+    function sendOpenCommand() {
+      set(ref(db, "/portal/command"), "buka");
+      alert("Portal dibuka!");
     }
 
     function onScanSuccess(decodedText) {
-      console.log("QR ditemukan:", decodedText);
-      sendToFirebase(decodedText);
+      console.log("QR:", decodedText);
+
+      if (decodedText === "buka") {
+        sendOpenCommand();
+      }
     }
 
-    new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 })
-      .render(onScanSuccess);
+    const scanner = new Html5QrcodeScanner(
+      "reader",
+      { fps: 10, qrbox: 250 },
+      false
+    );
+
+    scanner.render(onScanSuccess);
   </script>
+
 </body>
 </html>
