@@ -35,10 +35,23 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    // ⭐ TAMBAHAN → Timer reset
+    let resetTimer = null;
+
     function sendCommand(command) {
       set(ref(db, "/portal/command"), command)
         .then(() => {
           alert(`Portal ${command.toUpperCase()} dibuka!`);
+
+          // ⭐ TAMBAHAN → Hapus timer sebelumnya
+          if (resetTimer) clearTimeout(resetTimer);
+
+          // ⭐ TAMBAHAN → Reset kembali ke "" setelah 10 detik
+          resetTimer = setTimeout(() => {
+            console.log("Mengirim perintah kosong setelah 10 detik...");
+            set(ref(db, "/portal/command"), "");
+          }, 10000);
+
         })
         .catch((error) => {
           console.error("Error:", error);
