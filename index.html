@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>QR Scanner Parkir</title>
-
   <script src="https://unpkg.com/html5-qrcode"></script>
-
   <style>
     body {
       font-family: Arial;
@@ -19,12 +17,9 @@
     }
   </style>
 </head>
-
 <body>
-
   <h2>QR Scanner Portal Parkir</h2>
-  <p>Scan QR berisi teks: <b>"buka"</b></p>
-
+  <p>Scan QR berisi teks: <b>"masuk"</b> atau <b>"keluar"</b></p>
   <div id="reader"></div>
 
   <script type="module">
@@ -40,16 +35,23 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    function sendOpenCommand() {
-      set(ref(db, "/portal/command"), "buka");
-      alert("Portal dibuka!");
+    function sendCommand(command) {
+      set(ref(db, "/portal/command"), command)
+        .then(() => {
+          alert(`Portal ${command.toUpperCase()} dibuka!`);
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("Gagal mengirim perintah!");
+        });
     }
 
     function onScanSuccess(decodedText) {
-      console.log("QR:", decodedText);
-
-      if (decodedText === "buka") {
-        sendOpenCommand();
+      console.log("QR terdeteksi:", decodedText);
+      if (decodedText === "masuk" || decodedText === "keluar") {
+        sendCommand(decodedText);
+      } else {
+        alert("QR tidak valid! Harus 'masuk' atau 'keluar'.");
       }
     }
 
@@ -58,9 +60,7 @@
       { fps: 10, qrbox: 250 },
       false
     );
-
     scanner.render(onScanSuccess);
   </script>
-
 </body>
 </html>
